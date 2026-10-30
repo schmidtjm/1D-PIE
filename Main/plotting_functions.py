@@ -260,8 +260,8 @@ def plot_evolution(s):
     ############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-   # ax.plot(s.t[:-1]/yr/1e6, s.Vcr_prod[:-1]/1e9, color=mcolor, lw=lw) 
-    ax.plot(s.t[:-1]/yr/1e6, s.Dcr_prod[:-1]*s.yrs/1e9, color=mcolor, lw=lw) 
+    ax.plot(s.t[:-1]/yr/1e6, (s.Vcr_prod[:-1])/ 1e15, color=mcolor, lw=lw) 
+   # ax.plot(s.t[:-1]/yr/1e6, s.Dcr_prod[:-1]*s.yrs/1e9, color=mcolor, lw=lw) 
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('Crust Production Rate [$km^3/yr$]')
     ax.grid()
@@ -291,7 +291,7 @@ def plot_evolution(s):
     #############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[:-1]/yr/1e6, s.Mcr_H2O[:-1]*1e6, color=ccolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.Mcr_H2O[:-1], color=ccolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('Mass $H_2O$ in crust [kg]')
     ax.grid()
@@ -375,11 +375,12 @@ def plot_evolution(s):
     ax.grid()
 
     #############################################
-    # Mass of H2O in secondary crust
+    # proportion of water in the crust
     #############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[:-1]/yr/1e6, s.Mscr_H2O[:-1], color=ccolor, lw=lw)
+    #ax.plot(s.t[:-1]/yr/1e6, s.Mscr_H2O[:-1], color=ccolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.Xcrust_H2O[:-1], color=ccolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('$X_{H2O}^{crust}$')
     ax.grid()

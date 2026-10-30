@@ -203,38 +203,38 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.rhocr= 2900.0        # Morschhauser et al 2011
             self.rho_H2O=1000.0
             self.Ts   = 220.0         # Morschhauser et al 2011
-            self.Tm0  = 1679.1 #1434.8# Tm =60%Tsol+40%Tliq         #Tsol  
+            self.Tm0  = 1650.#1679.1 #1434.8# Tm =60%Tsol+40%Tliq         #Tsol  
             self.Tc0  = 2469.5        # Tsol #2500.=40% melt
             self.cc = 840.0           # Core heat capacity (J/(kg K)) Morschhauser et al 2011
             self.cm = 1142.0          # Mantle heat capacity (J/(kg K))  Morschhauser et al 2011
             self.ccr = 1000.0         # Crust heat capacity (J/(kg K)) Morschhauser et al 2011
-            self.alpha = 2.712e-5     # Ziercke (Master thesis), Morschhauser 2011: 2.5e-5
+            self.alpha =  2.5e-5 #2.712e-5     # Ziercke (Master thesis), Morschhauser 2011: 2.5e-5
             # Heat sources from Waenke & Dreibus (1994). Philos. Trans. R. Soc. London, A349, 2134–2137.
             self.X_U  = 16e-9 
             self.X_Th = 56e-9
             self.X_K  = 305e-6 
-            self.X0_H2O  = 300e-6     # initial water content [weight fraction]. Wänke & Dreibus: 36e-6 (assumption Grott2011: 100 ppm -> between 800(plume model)-2500(global melt layer model) ppm H2O in melt, Taylor 2013: min. 300 ppm
+            self.X0_H2O  = 100e-6 #300e-6     # initial water content [weight fraction]. Wänke & Dreibus: 36e-6 (assumption Grott2011: 100 ppm -> between 800(plume model)-2500(global melt layer model) ppm H2O in melt, Taylor 2013: min. 300 ppm
             self.X0_CO2 = 50e-6       # initial CO2 content [weight frcaction]
-            self.lam  = 3             # Morschhauser 2011: 5  
+            self.lam  = 5#3             # Morschhauser 2011: 5  
             self.Qtidal = 0
             self.L    = 6e5           # latent heat of melting (J/kg) , Hauck & Phillips 2002; Morschauser et al 2011, Samuel 2019
-            self.epsm = 1.0638        # Ziercke (Master thesis), Morschauser 2011: 1.0 
-            self.epsc = 1.0514        # Ziercke (Master thesis), Morschauser 2011: 1.1       
+            self.epsm = 1.0 #1.0638        # Ziercke (Master thesis), Morschauser 2011: 1.0 
+            self.epsc = 1.1 #1.0514        # Ziercke (Master thesis), Morschauser 2011: 1.1       
            # self.eps  = 0.6           # Katz et al.,2003
            # self.chi_a = 12           # wt%/GPa, Katz et al.,2003
            # self.chi_b = 1            # wt%/GPa, Katz et al.,2003
             self.Pcrossover = 7e+9    # Ohtani et al. 1995
             self.dIW = 1              # for Mars ~0.5-1 # buffer
-            self.km_u = 2.3 #4               # Mantle thermal conductivity (W/(mK)) Morschhauser 2011:4.0 ; Ziercke (Master thesis: 2.3033)
-            self.km_b = 2.3
-            self.kcr = 2.3 #3              # Crustal thermal conductivity (W/(mK)) Morschhauser 2011:3, Plesa et al 2015: 2.3
+            self.km = 4 #2.3 #4               # Mantle thermal conductivity (W/(mK)) Morschhauser 2011:4.0 ; Ziercke (Master thesis: 2.3033)
+            self.km_b = 4#2.3
+            self.kcr = 3# 2.3 #3              # Crustal thermal conductivity (W/(mK)) Morschhauser 2011:3, Plesa et al 2015: 2.3
             self.kc = 50              # Core thermal conductivity # Zierke
 
             
             
-            ######################################
-            ####### Exoplanet Paper ##############
-            ######################################
+            ###########################################################################
+            ####### Exoplanet Paper: ROWS outputs at 60% crystallization ##############
+            ###########################################################################
        
         elif body == '0.1_M_Earth':
 
@@ -266,7 +266,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.05643 #1.05641  #1.043560597
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 2.1241 #2.1116 #2.24276    
+            self.km = 2.1241 #2.1116 #2.24276    
             self.km_b = 2.1241 #2.1116 #2.24276 
             self.kcr = 2.0          
             self.kc = 50 #49.7614 #50                      
@@ -301,7 +301,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.07784 #1.05829 #1.058
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 2.5662 #2.5987 #2.6402      
+            self.km = 2.5662 #2.5987 #2.6402      
             self.km_b = 2.5662 
             self.kcr = 2.0            
             self.kc = 49.7658 #50              
@@ -337,7 +337,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc =  1.09192  #1.0677 #1.068
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 2.8969 #3.012     
+            self.km = 2.8969 #3.012     
             self.km_b = 2.8969 #3.012     
             self.kcr = 2.0           
             self.kc = 50  #50  
@@ -373,7 +373,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.10246  #1.075
             self.Pcrossover = 12e+9   
             self.dIW = 4 
-            self.km_u = 3.1902 #3.311        
+            self.km = 3.1902 #3.311        
             self.km_b = 3.1902 #3.311 
             self.kcr = 2.0        
             self.kc = 50       
@@ -409,7 +409,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.11082 #1.081
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 3.4626 #3.596 
+            self.km = 3.4626 #3.596 
             self.km_b = 3.4626 #3.596 
             self.kcr = 2.0       
             self.kc = 50 #50            
@@ -445,7 +445,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.11770  #1.086
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 3.7241 #3.87
+            self.km = 3.7241 #3.87
             self.km_b = 3.7241 
             self.kcr = 2.0      
             self.kc = 50        
@@ -481,7 +481,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.12349 #1.090
             self.Pcrossover =12e+9   
             self.dIW = 4 
-            self.km_u = 3.9771 #4.13  
+            self.km = 3.9771 #4.13  
             self.km_b = 3.9771 #4.13  
             self.kcr = 2.0           
             self.kc = 50             
@@ -517,7 +517,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.12849 #1.093
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 4.2236 #4.375 
+            self.km = 4.2236 #4.375 
             self.km_b = 4.2236
             self.kcr = 2.0          
             self.kc = 50            
@@ -553,7 +553,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.13313 #1.097
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 4.4643 #4.714 
+            self.km = 4.4643 #4.714 
             self.km_b = 4.4643
             self.kcr = 2.0          
             self.kc = 50              
@@ -570,7 +570,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.rhoc = 10946.2 #12595.47
             self.rho_H2O = 1000.0
             self.Ts   = 300 #288.0       
-            self.Tm0  = 2215.2 #1702.5            
+            self.Tm0  = 2215.2 #   
             self.Tc0  = 4891.7 #5834.28 #5020.19
             self.cc =  1130.0 #1055.93  
             self.cm = 1237.7 #1213.84         
@@ -589,7 +589,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.13748 #1.099
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 4.6993 #2.2320  #4.6993  #4.966   
+            self.km = 4.6993 #2.2320  #4.6993  #4.966   
             self.km_b = 4.6993 #9.3862
             self.kcr = 2.0           
             self.kc = 50             
@@ -625,7 +625,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.14126 #1.102
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 4.9263 #5.211 
+            self.km = 4.9263 #5.211 
             self.km_b = 4.9263
             self.kcr = 2.0           
             self.kc = 50            
@@ -661,45 +661,11 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.14461 #1.104
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 5.1492 #5.452 
+            self.km = 5.1492 #5.452 
             self.km_b = 5.1492
             self.kcr = 2.0           
             self.kc = 50             
-            
-            
-        elif body == '1.25_M_Earth':
-
-            self.name = '1.25_M_Earth'
-            self.Rp   = 6806e3
-            self.Rc   = 3421e3 
-            self.g    = 11.13  
-            self.rhom = 4555.29
-            self.rhocr = 3000.0 #2900.0      
-            self.rhoc = 13197.22
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1700.       
-            self.Tc0  = 5491.34
-            self.cc =  1056.38       
-            self.cm = 1212.00        
-            self.ccr = 1000.0        
-            self.alpha = 1.797e-5
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6 
-            self.X0_CO2 = 50e-6 
-            self.lam  = 3             
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.867
-            self.epsc = 1.105
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km = 5.572          
-            self.kcr = 3.0           
-            self.kc = 50            
+                 
             
             
         elif body == '1.3_M_Earth':
@@ -732,7 +698,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.14758 #1.107
             self.Pcrossover = 12e+9   
             self.dIW = 4 
-            self.km_u = 5.3693 #5.691  
+            self.km = 5.3693 #5.691  
             self.km_b = 5.3693
             self.kcr = 2.0           
             self.kc = 50             
@@ -768,7 +734,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.15029 #1.108
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 5.5872 #5.925   
+            self.km = 5.5872 #5.925   
             self.km_b = 5.5872
             self.kcr = 2.0           
             self.kc = 50           
@@ -804,7 +770,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.15275 #1.110
             self.Pcrossover = 12e+9   
             self.dIW = 4 
-            self.km_u = 5.8031 #6.158    
+            self.km = 5.8031 #6.158    
             self.km_b = 5.8031
             self.kcr = 2.0     
             self.kc = 49.7994 #50          
@@ -840,7 +806,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.15503 #1.111
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 6.0171  #6.399  
+            self.km = 6.0171  #6.399  
             self.km_b = 6.0171
             self.kcr = 2.0         
             self.kc = 50           
@@ -875,7 +841,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.15714 #1.117
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 6.2300 #6.423
+            self.km = 6.2300 #6.423
             self.km_b = 6.2300
             self.kcr = 2.0        
             self.kc = 50          
@@ -911,7 +877,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.15907 #1.121
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 6.4417 #6.775  
+            self.km = 6.4417 #6.775  
             self.km_b = 6.4417
             self.kcr = 2.0           
             self.kc = 50             
@@ -946,7 +912,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16092 #1.104
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 6.6451 #7.02 
+            self.km = 6.6451 #7.02 
             self.km_b = 6.6451
             self.kcr = 2.0          
             self.kc = 50             
@@ -982,11 +948,12 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16262 #1.121
             self.Pcrossover =  12e+9   
             self.dIW = 4 
-            self.km_u = 6.8538 #7.237       
+            self.km = 6.8538 #7.237       
             self.km_b = 6.8538 #7.237 
             self.kcr = 2.0          
             self.kc = 50            
-            
+
+ 
             
         elif body == '2.1_M_Earth':
 
@@ -1018,7 +985,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16421 #1.107 
             self.Pcrossover = 12e+9   
             self.dIW = 4 
-            self.km_u = 7.0629 #7.451   
+            self.km = 7.0629 #7.451   
             self.km_b = 7.0629
             self.kcr = 2.0            
             self.kc = 50              
@@ -1054,7 +1021,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16574 #1.108
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 7.2604 #7.667 
+            self.km = 7.2604 #7.667 
             self.km_b = 7.2604
             self.kcr = 2.0           
             self.kc = 50          
@@ -1090,7 +1057,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16717 #1.109
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 7.4675 #7.882   
+            self.km = 7.4675 #7.882   
             self.km_b = 7.4675
             self.kcr = 2.0            
             self.kc = 50            
@@ -1125,7 +1092,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16855 #1.109
             self.Pcrossover = 12e+9   
             self.dIW = 4 
-            self.km_u = 7.6628 #8.092
+            self.km = 7.6628 #8.092
             self.km_b = 7.6628
             self.kcr = 2.0           
             self.kc = 50   
@@ -1160,7 +1127,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.16982 #1.110
             self.Pcrossover = 12e+9 
             self.dIW = 4 
-            self.km_u = 7.8511 #8.298    
+            self.km = 7.8511 #8.298    
             self.km_b = 7.8511
             self.kcr = 2.0             
             self.kc = 50               
@@ -1196,7 +1163,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.17106 #1.111
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 8.0608 #8.509 
+            self.km = 8.0608 #8.509 
             self.km_b = 8.0608 
             self.kcr = 2.0            
             self.kc = 50               
@@ -1231,7 +1198,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.17222 #1.112
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 8.2532 #8.720    
+            self.km = 8.2532 #8.720    
             self.km_b = 8.2532 
             self.kcr = 2.0            
             self.kc = 50             
@@ -1267,7 +1234,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.17333 #1.113
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u = 8.4584 #8.929  
+            self.km = 8.4584 #8.929  
             self.km_b = 8.4584
             self.kcr = 2.0            
             self.kc = 50              
@@ -1302,7 +1269,7 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.17440 #1.114
             self.Pcrossover = 12e+9   
             self.dIW = 4 
-            self.km_u = 8.6495 #9.130   
+            self.km = 8.6495 #9.130   
             self.km_b = 8.6495
             self.kcr = 2.0            
             self.kc = 50               
@@ -1338,739 +1305,10 @@ def get_input(self, body='Mars', inpfile='input.json'):
             self.epsc = 1.17544 #1.115
             self.Pcrossover = 12e+9  
             self.dIW = 4 
-            self.km_u =  8.8393 #9.339  
+            self.km =  8.8393 #9.339  
             self.km_b =  8.8393 #
             self.kcr = 2.0       
-            self.kc = 50              
-            
-        elif body == '3.1_M_Earth':
-
-            self.name = '3.1_M_Earth'
-            self.Rp   = 8731e3 
-            self.Rc   = 4306e3 
-            self.g    = 16.553 
-            self.rhom = 5308.60
-            self.rhocr = 2900.0      
-            self.rhoc = 16411.47
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0          
-            self.Tc0  = 8292.23
-            self.cc =  1047.089 
-            self.cm = 1217.816        
-            self.ccr = 1000.0         
-            self.alpha = 1.42e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6     
-            self.X0_CO2 = 50e-6  
-            self.lam  = 3           
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.707
-            self.epsc = 1.115
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km = 9.547           
-            self.kcr = 3.0         
-            self.kc = 50              
-            
-            
-        elif body == '3.2_M_Earth':
-
-            self.name = '3.2_M_Earth'
-            self.Rp   = 8805e3 
-            self.Rc   = 4339e3  
-            self.g    = 16.811
-            self.rhom = 5338.96
-            self.rhocr = 2900.0      
-            self.rhoc = 16565.0
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0             
-            self.Tc0  =  8423.081
-            self.cc =  1045.76    
-            self.cm = 1217.43     
-            self.ccr = 1000.0        
-            self.alpha = 1.40e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3            
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.701
-            self.epsc = 1.116
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km =  9.755   
-            self.kcr = 3.0      
-            self.kc = 50             
-            
-        elif body == '3.3_M_Earth':
-
-            self.name = '3.3_M_Earth'
-            self.Rp   = 8878e3 
-            self.Rc   = 4370e3 
-            self.g    = 17.066 
-            self.rhom = 5369.20
-            self.rhocr = 2900.0      
-            self.rhoc = 16716.94
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 8552.52
-            self.cc =  1044.390   
-            self.cm =  1217.036      
-            self.ccr = 1000.0       
-            self.alpha = 1.38e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6    
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3         
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.695 
-            self.epsc = 1.117
-            self.Pcrossover = 12e+9 
-            self.dIW = 4 
-            self.km = 9.963           
-            self.kcr = 3.0            
-            self.kc = 50             
-            
-            
-        elif body == '3.4_M_Earth':
-
-            self.name = '3.4_M_Earth'
-            self.Rp   = 8948e3
-            self.Rc   = 4400e3  
-            self.g    = 17.321
-            self.rhom = 5401.0
-            self.rhocr = 2900.0      
-            self.rhoc = 16867.0
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 8680.98
-            self.cc =  1043.02        
-            self.cm = 1218.26   
-            self.ccr = 1000.0        
-            self.alpha = 1.38e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3              
-            self.Qtidal = 0      
-            self.L    = 6e5
-            self.epsm = 1.696
-            self.epsc = 1.118
-            self.Pcrossover = 12e+9 
-            self.dIW = 4 
-            self.km =  10.158  
-            self.kcr = 3.0        
-            self.kc = 50              
-            
-        elif body == '3.5_M_Earth':
-
-            self.name = '3.5_M_Earth'
-            self.Rp   = 9018e3
-            self.Rc   = 4431e3
-            self.g    = 17.570
-            self.rhom = 5430.80
-            self.rhocr = 2900.0      
-            self.rhoc = 17014.97
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0        
-            self.Tc0  = 8807.66
-            self.cc =  1041.671       
-            self.cm = 1217.890        
-            self.ccr = 1000.0         
-            self.alpha = 1.36e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6      
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3           
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.690
-            self.epsc = 1.118
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km = 10.364           
-            self.kcr = 3.0            
-            self.kc = 50               
-
-            
-        elif body == '3.6_M_Earth':
-
-            self.name = '3.6_M_Earth'
-            self.Rp   = 9085e3
-            self.Rc   = 4460e3  
-            self.g    = 17.816
-            self.rhom = 5460.14
-            self.rhocr = 2900.0      
-            self.rhoc = 17162.11
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 8933.34
-            self.cc =  1040.26          
-            self.cm = 1217.52          
-            self.ccr = 1000.0         
-            self.alpha = 1.35e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6       
-            self.X0_CO2 = 50e-6         
-            self.lam  = 1 #3              
-            self.Qtidal = 0           
-            self.L    = 6e5
-            self.epsm = 1.684
-            self.epsc = 1.119
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km =  10.571  
-            self.kcr = 3.0       
-            self.kc = 50              
-            
-        elif body == '3.7_M_Earth':
-
-            self.name = '3.7_M_Earth'
-            self.Rp   = 9151e3
-            self.Rc   = 4488e3
-            self.g    = 18.060
-            self.rhom = 5489.04
-            self.rhocr = 2900.0      
-            self.rhoc = 17307.49
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0         
-            self.Tc0  = 9057.76
-            self.cc =  1038.855     
-            self.cm = 1217.175       
-            self.ccr = 1000.0         
-            self.alpha = 1.33e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6     
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3             
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.679
-            self.epsc = 1.120
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km = 10.777         
-            self.kcr = 3.0           
-            self.kc = 50             
-
-            
-        elif body == '3.8_M_Earth':
-
-            self.name = '3.8_M_Earth'
-            self.Rp   = 9216e3
-            self.Rc   = 4515e3  
-            self.g    = 18.30
-            self.rhom = 5517.23
-            self.rhocr = 2900.0      
-            self.rhoc = 17451.47
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 9181.06
-            self.cc =  1037.44         
-            self.cm = 1216.87         
-            self.ccr = 1000.0          
-            self.alpha = 6.65e-06
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3             
-            self.Qtidal = 0           
-            self.L    = 6e5
-            self.epsm = 1.673
-            self.epsc = 1.120
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km =  10.982         
-            self.kcr = 3.0         
-            self.kc = 50              
-            
-            
-        elif body == '3.9_M_Earth':
-
-            self.name = '3.9_M_Earth'
-            self.Rp   = 9270e3
-            self.Rc   = 4543e3
-            self.g    = 18.567
-            self.rhom = 5564.67
-            self.rhocr = 2900.0      
-            self.rhoc = 17587.54
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0    
-            self.Tc0  = 9300.94
-            self.cc =  1036.194       
-            self.cm = 1218.532       
-            self.ccr = 1000.0         
-            self.alpha = 1.32e-05 
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6      
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3             
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.667
-            self.epsc = 1.120
-            self.Pcrossover = 12e+9 
-            self.dIW = 4 
-            self.km = 11.203        
-            self.kcr = 3.0          
-            self.kc = 50              
-
-            
-        elif body == '4.0_M_Earth':
-
-            self.name = '4.0_M_Earth'
-            self.Rp   = 9332e3
-            self.Rc   = 4569e3  
-            self.g    = 18.80
-            self.rhom = 5592.63
-            self.rhocr = 2900.0      
-            self.rhoc = 17728.54
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 9421.95
-            self.cc =  1034.78  
-            self.cm = 1218.24  
-            self.ccr = 1000.0        
-            self.alpha = 1.30e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3         
-            self.Qtidal = 0           
-            self.L    = 6e5
-            self.epsm = 1.662
-            self.epsc = 1.121
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km =  11.408         
-            self.kcr = 3.0        
-            self.kc = 50          
-
-            
-        elif body == '4.2_M_Earth':
-
-            self.name = '4.2_M_Earth'
-            self.Rp   = 9451e3
-            self.Rc   = 4620e3  
-            self.g    = 19.274
-            self.rhom = 5649.96
-            self.rhocr = 2900.0      
-            self.rhoc = 18005.80
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 9660.67
-            self.cc =  1031.97  
-            self.cm = 1219.52         
-            self.ccr = 1000.0        
-            self.alpha = 1.29e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3            
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.661
-            self.epsc = 1.122
-            self.Pcrossover = 12e+9 
-            self.dIW = 4 
-            self.km =  11.796      
-            self.kcr = 3.0         
-            self.kc = 50             
-
-            
-        elif body == '4.4_M_Earth':
-
-            self.name = '4.4_M_Earth'
-            self.Rp   = 9451e3
-            self.Rc   = 4669e3  
-            self.g    = 19.733
-            self.rhom = 5704.37
-            self.rhocr = 2900.0      
-            self.rhoc = 18278.68
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1800.0            
-            self.Tc0  = 9895.76
-            self.cc =  1029.15        
-            self.cm = 1218.96      
-            self.ccr = 1000.0       
-            self.alpha = 1.26e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6 
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3     
-            self.Qtidal = 0        
-            self.L    = 6e5
-            self.epsm = 1.652
-            self.epsc = 1.123
-            self.Pcrossover = 12e+9  
-            self.dIW = 4 
-            self.km =  12.204      
-            self.kcr = 3.0           
-            self.kc = 50          
-            
-            
-        elif body == '4.5_M_Earth':
-
-            self.name = '4.5_M_Earth'
-            self.Rp   = 9622e3 
-            self.Rc   = 4692e3   
-            self.g    = 19.959
-            self.rhom = 5731.17
-            self.rhocr = 2900.0      
-            self.rhoc = 18413.44
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1850.0           
-            self.Tc0  = 10011.89
-            self.cc =  1027.73      
-            self.cm = 1218.69        
-            self.ccr = 1000.0          
-            self.alpha = 1.25e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6 
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3            
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.647
-            self.epsc = 1.124
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  12.408      
-            self.kcr = 3.0            
-            self.kc = 50              
-
-            
-        elif body == '4.6_M_Earth':
-
-            self.name = '4.6_M_Earth'
-            self.Rp   = 9677e3
-            self.Rc   = 4716e3  
-            self.g    = 20.18
-            self.rhom = 5757.76
-            self.rhocr = 2900.0      
-            self.rhoc = 18547.09
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1850.0            
-            self.Tc0  = 10127.18
-            self.cc =  1026.33       
-            self.cm = 1218.43         
-            self.ccr = 1000.0          
-            self.alpha = 1.24e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6 
-            self.X0_CO2 = 50e-6  
-            self.lam  = 1 #3           
-            self.Qtidal = 0          
-            self.L    = 6e5
-            self.epsm = 1.643
-            self.epsc = 1.124
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  12.612        
-            self.kcr = 3.0          
-            self.kc = 50             
-            
-        elif body == '4.7_M_Earth':
-
-            self.name = '4.7_M_Earth'
-            self.Rp   = 9730e3
-            self.Rc   = 4738e3
-            self.g    = 20.41
-            self.rhom = 5784.19
-            self.rhocr = 2900.0      
-            self.rhoc = 18679.72
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1850.0            
-            self.Tc0  = 10241.58
-            self.cc =  1024.91     
-            self.cm = 1218.18       
-            self.ccr = 1000.0       
-            self.alpha = 1.23e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6 
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3             
-            self.Qtidal = 0           
-            self.L    = 6e5
-            self.epsm = 1.639
-            self.epsc = 1.125
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  12.815        
-            self.kcr = 3.0          
-            self.kc = 50              
-
-
-        elif body == '4.8_M_Earth':
-
-            self.name = '4.8_M_Earth'
-            self.Rp   = 9783e3
-            self.Rc   = 4760e3  
-            self.g    = 20.63
-            self.rhom = 5810.52
-            self.rhocr = 2900.0      
-            self.rhoc = 18811.16
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1850.0            
-            self.Tc0  = 10355.15
-            self.cc =  1023.51  
-            self.cm = 1217.92      
-            self.ccr = 1000.0        
-            self.alpha = 1.22e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3            
-            self.Qtidal = 0      
-            self.L    = 6e5
-            self.epsm = 1.634
-            self.epsc = 1.125
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  13.019         
-            self.kcr = 3.0        
-            self.kc = 50              
-            
-            
-        elif body == '4.9_M_Earth':
-
-            self.name = '4.9_M_Earth'
-            self.Rp   = 9835e3
-            self.Rc   = 4782e3
-            self.g    = 20.85
-            self.rhom = 5836.45
-            self.rhocr = 2900.0      
-            self.rhoc =  18941.63
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1850.0            
-            self.Tc0  = 10467.87
-            self.cc = 1022.11          
-            self.cm = 1217.69          
-            self.ccr = 1000.0        
-            self.alpha = 1.205e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3          
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.630
-            self.epsc = 1.126
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  13.223       
-            self.kcr = 3.0            
-            self.kc = 50               
-            
-        elif body == '5.0_M_Earth':
-
-            self.name = '5.0_M_Earth'
-            self.Rp   = 9886e3
-            self.Rc   = 4804e3  
-            self.g    = 21.066
-            self.rhom = 5810.52
-            self.rhocr = 2900.0      
-            self.rhoc = 19071.14
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.0       
-            self.Tm0  = 1850.          
-            self.Tc0  = 10579.71
-            self.cc =  1020.70     
-            self.cm = 1217.46      
-            self.ccr = 1000.0          
-            self.alpha = 1.19e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 50e-6 
-            self.lam  = 1 #3           
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.626
-            self.epsc = 1.126
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  13.43        
-            self.kcr = 3.0            
-            self.kc = 50        
-            
-        elif body == '1.0_M_Earth_Fe30':
-
-            self.name = '1.0_M_Earth_Fe30'
-            self.Rp   = 6463e3
-            self.Rc   = 3026e3  
-            self.g    = 9.70
-            self.rhom = 4458.6
-            self.rhocr = 2900.0      
-            self.rhoc = 12471
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.      
-            self.Tm0  = 1600. #1315.86        
-            self.Tc0  = 5077
-            self.cc =  1065.377     
-            self.cm = 1215.41     
-            self.ccr = 1000.0          
-            self.alpha = 1.19229e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 100e-6 
-            self.lam  = 1 #3           
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.911
-            self.epsc = 1.080
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  5.0149        
-            self.kcr = 3.0            
-            self.kc = 50 
-            
-            
-        elif body == '2.0_M_Earth_Fe30':
-
-            self.name = '2.0_M_Earth_Fe30'
-            self.Rp   = 7861e3
-            self.Rc   = 3621e3  
-            self.g    = 13.263
-            self.rhom = 4927.75
-            self.rhocr = 2900.0      
-            self.rhoc = 14560.
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.      
-            self.Tm0  = 1700.    #1714.76      
-            self.Tc0  = 6838.014
-            self.cc =  1064.376    
-            self.cm = 1215.815  
-            self.ccr = 1000.0          
-            self.alpha = 1.604899e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 100e-6 
-            self.lam  = 1 #3           
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.776
-            self.epsc = 1.0951
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  7.3662       
-            self.kcr = 3.0            
-            self.kc = 50 
-            
-            
-        elif body == '3.0_M_Earth_Fe30':
-
-            self.name = '3.0_M_Earth_Fe30'
-            self.Rp   = 8769e3
-            self.Rc   = 3997e3  
-            self.g    = 16.1113
-            self.rhom = 5307.13
-            self.rhocr = 2900.0      
-            self.rhoc = 16242.
-            self.rho_H2O = 1000.0
-            self.Ts   = 288.      
-            self.Tm0  = 1700 #1800.    #2098.318     
-            self.Tc0  = 8292.574
-            self.cc =  1053.022   
-            self.cm = 1218.5595 
-            self.ccr = 1000.0          
-            self.alpha = 1.431051e-05
-            # Heat sources from McDonough & Sun (1995), Chem. Geol., 223-253.
-            self.X_U  = 20e-9
-            self.X_Th = 80e-9 
-            self.X_K  = 240e-6 
-            self.X0_H2O  = 100e-6  
-            self.X0_CO2 = 100e-6 
-            self.lam  = 1 #3           
-            self.Qtidal = 0         
-            self.L    = 6e5
-            self.epsm = 1.7059
-            self.epsc = 1.1032
-            self.Pcrossover = 12e+9   
-            self.dIW = 4 
-            self.km =  9.5218       
-            self.kcr = 3.0            
-            self.kc = 50 
-            
+            self.kc = 50           
 
 
                             

@@ -341,7 +341,7 @@ class interior_evolution:
             Pprof = np.interp(r, rtemp, Ptemp)      
             
             # Partial melt zone
-            idx_meltzone = np.argwhere((Pprof<15e9) & (Tprof > Tsolr)) 
+            idx_meltzone = np.argwhere((Pprof<self.Pcrossover) & (Tprof > Tsolr)) 
 
 
             if idx_meltzone.size > 0:

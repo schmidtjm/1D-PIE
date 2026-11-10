@@ -231,9 +231,9 @@ def plot_evolution(s):
     ############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.qs[1:-1]*1e3, label='$q_s$', color=mcolor, lw=lw)
-    ax.plot(s.t[1:-1]/yr/1e6, s.qc[1:-1]*1e3, label='$q_c$', color=ccolor, lw=lw)
-    ax.plot(s.t[1:-1]/yr/1e6, s.ql[1:-1]*1e3, label='$q_l$', color=lcolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.qs[:-1]*1e3, label='$q_s$', color=mcolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.qc[:-1]*1e3, label='$q_c$', color=ccolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.ql[:-1]*1e3, label='$q_l$', color=lcolor, lw=lw)
     
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('Heat flux [mW/m$^2$]')
@@ -245,10 +245,10 @@ def plot_evolution(s):
     ############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.delta_s[1:-1]/1e3, label='$\delta_s$', color=mcolor, lw=lw)
-    ax.plot(s.t[1:-1]/yr/1e6, s.delta_c[1:-1]/1e3, label='$\delta_c$', color=ccolor, lw=lw)
-    ax.plot(s.t[1:-1]/yr/1e6, s.Dl[1:-1]/1e3, label='$Dl$', color=lcolor, lw=lw)
-    ax.plot(s.t[1:-1]/yr/1e6, s.Dcr[1:-1]/1e3, label='$Dcr$', color=crcolor, lw=lw, linestyle=':')
+    ax.plot(s.t[0:-1]/yr/1e6, s.delta_s[0:-1]/1e3, label='$\delta_s$', color=mcolor, lw=lw)
+    ax.plot(s.t[0:-1]/yr/1e6, s.delta_c[0:-1]/1e3, label='$\delta_c$', color=ccolor, lw=lw)
+    ax.plot(s.t[0:-1]/yr/1e6, s.Dl[0:-1]/1e3, label='$Dl$', color=lcolor, lw=lw)
+    ax.plot(s.t[0:-1]/yr/1e6, s.Dcr[0:-1]/1e3, label='$Dcr$', color=crcolor, lw=lw, linestyle=':')
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('Boundary layer thickness [km]')
     #ax.set_ylim([0.0, 100.0])
@@ -271,7 +271,7 @@ def plot_evolution(s):
     ############################################# 
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.X_H2O_liq[1:-1]*1e2, color=mcolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.X_H2O_liq[:-1]*1e2, color=mcolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('$X_{H2O}^{melt}$')
     ax.grid()    
@@ -281,7 +281,7 @@ def plot_evolution(s):
     #############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.Xm_H2O[1:-1]*1e6, color=mcolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.Xm_H2O[:-1]*1e6, color=mcolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('$X_{H2O}^m in ppm$')
     ax.grid()
@@ -316,7 +316,7 @@ def plot_evolution(s):
     
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.EGL[1:-1], color=ccolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.EGL[:-1], color=ccolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('EGL [m]')
     ax.grid()
@@ -327,7 +327,7 @@ def plot_evolution(s):
     
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.M_H2O_gas[1:-1], color=ccolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.M_H2O_gas[:-1], color=ccolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('$M^{gas}_{H2O} [kg]$')
     ax.grid()
@@ -349,7 +349,7 @@ def plot_evolution(s):
     #############################################
     n = n + 1
     ax = fig.add_subplot(nx_panels,ny_panels,n)
-    ax.plot(s.t[1:-1]/yr/1e6, s.Xm_H2O[1:-1]*1e6, color=ccolor, lw=lw)
+    ax.plot(s.t[:-1]/yr/1e6, s.Xm_H2O[:-1]*1e6, color=ccolor, lw=lw)
     ax.set_xlabel('Time [Myr]')
     ax.set_ylabel('$X_{H2O}^{m} [ppm]$')
     ax.grid()
@@ -661,7 +661,8 @@ def plot_profiles(s, time, plot_solidus=0, plot_liquidus=0):
     ax = fig.add_subplot(nx_panels,ny_panels,n)
 
     # Adiabatic mantle
-    ra = np.linspace(s.Rc + s.delta_c[i], s.Rp  - s.Dl[i], npta) #20.4. 
+  #  ra = np.linspace(s.Rc + s.delta_c[i], s.Rp  - s.Dl[i], npta) #20.4. 
+    np.linspace(s.Rc + s.delta_c[i], s.Rp  - s.Dl[i] - s.delta_s[i], npta)
     Ta = suppf.calculate_adiabat(s, npta, s.Tm[i], Pm, Pb)
     Ta = np.flipud(Ta)
     Pa = s.rhom*s.g*(s.Rp - ra) 

@@ -34,8 +34,8 @@ class interior_evolution:
         # Set initial conditions
         suppf.set_initial_conditions(self)
 
-        # Set/compute some parameters
-        D  = self.Rp - self.Rc                                                         # Mantle thickness                                
+        # Set/compute some parameters                                                    
+        D  = self.Rp - self.Rc                                                         # Mantle thickness       
         M  = 4./3.*np.pi*((self.Rp**3.-self.Rc**3)*self.rhom + (self.Rc**3)*self.rhoc) # Planet mass
         Mm = 4./3.*np.pi*((self.Rp**3.-self.Rc**3)*self.rhom)                          # Mantle mass
         Mcm = 4./3.*np.pi*((self.Rl[0]**3-self.Rc**3)*self.rhom)                       # convecting mantle mass
@@ -100,6 +100,20 @@ class interior_evolution:
             self.Mcr_Eu[0] =  Mpcr_Eu  
             self.Mcr_Lu[0] =  Mpcr_Lu 
 
+            self.Mscr_U238[0] = Mpcr_U238
+            self.Mscr_U235[0] = Mpcr_U235
+            self.Mscr_Th232[0]= Mpcr_Th232
+            self.Mscr_K40[0]  = Mpcr_K40
+            self.Mscr_HPE[0]  = Mpcr_HPE
+            self.Mscr_H2O[0]  = Mpcr_H2O
+            self.Mscr_CO2[0]  = Mpcr_CO2
+            self.Mscr_K[0]    = Mpcr_K
+            self.Mscr_La[0]   = Mpcr_La
+            self.Mscr_Ce[0]   = Mpcr_Ce
+            self.Mscr_Sm[0]   = Mpcr_Sm
+            self.Mscr_Eu[0]   = Mpcr_Eu
+            self.Mscr_Lu[0]   = Mpcr_Lu
+
         # crust heating rate [W/kg] 
             Qcr_U238  = suppf.calculate_radiodecay(self.Mcr_U238[0]/self.Mcr[0], self.H_U238, self.tau_U238, self.t[0])
             Qcr_U235  = suppf.calculate_radiodecay(self.Mcr_U235[0]/self.Mcr[0], self.H_U235, self.tau_U235, self.t[0])
@@ -139,8 +153,12 @@ class interior_evolution:
         self.Xm_Sm[0] = (self.X0_Sm*Mm - Mpcr_Sm)/self.Mm_evol[0]
         self.Xm_Eu[0] = (self.X0_Eu*Mm - Mpcr_Eu)/self.Mm_evol[0]
         self.Xm_Lu[0] = (self.X0_Lu*Mm - Mpcr_Lu)/self.Mm_evol[0]
+
+        self.Mm_H2O[0] = self.X0_H2O*Mm - Mpcr_H2O
+     #   self.Mm_H2O[0] = (self.X0_H2O*Mm - Mpcr_H2O)/self.Mm_evol[0]
         
         Vmelt = 0
+
 
 
         ###################################################################
@@ -212,17 +230,17 @@ class interior_evolution:
 
                                            
             self.Ur[i] = self.Q_tot[i]*Mm/(self.qs[i]*Ap) # Urey ratio
+
    
             # Pressure at the mantle (Pm), top of the bottom TBL (Pb) and at the CMB (Pc)
             self.Pcr[i] = self.rhocr*self.g*self.Dcr[i-1] 
             self.Pl[i] = self.rhom*self.g*self.Dl[i-1] - self.Dcr[i-1]*self.rhom*self.g  +  self.Pcr[i]
             Pm = self.rhom*self.g*(self.Dl[i-1]+self.delta_s[i-1]) - self.Dcr[i-1]*self.rhom*self.g + self.Dcr[i-1]*self.rhocr*self.g
-            zb = self.Rp - (self.Rc-self.delta_c[i-1])
+            zb = self.Rp - (self.Rc+self.delta_c[i-1])
             Pb = self.rhom*zb*self.g - self.Dcr[i-1]*self.rhom*self.g + self.Dcr[i-1]*self.rhocr*self.g
             Pc = self.rhom*self.g*(self.Rp - self.Rc) - self.Dcr[i-1]*self.rhom*self.g + self.Dcr[i-1]*self.rhocr*self.g
             self.Tprofile[i,:] = suppf.calculate_adiabat(self, self.n_layers, self.Tm[i], Pm, Pb)
             self.Tb[i] = self.Tprofile[i][-1] 
-
 
             # Average temperatures and pressures in the bottom thermal boundary layer
             if self.core_cooling =='yes':
@@ -235,12 +253,15 @@ class interior_evolution:
                 Pbmean = Pb
 
             # Viscosities   
-            if (Pc<25e+9): #Pa
-                self.etam[i] = suppf.calculate_viscosity(self, self.Tm[i], Pm) #changed location back because Pc would not influence all Tm
-            else:
-                self.etam[i] = suppf.calculate_viscosity_CMB(self, self.Tm[i], Pm) #, Vdown
-                
-            print("etam",self.etam[i])
+           # if (Pm<25e+9): #Pa
+           #     self.etam[i] = suppf.calculate_viscosity(self, self.Tm[i], Pm) #changed location back because Pc would not influence all Tm
+           # else:
+           #     self.etam[i] = suppf.calculate_viscosity_CMB(self, self.Tm[i], Pm) #, Vdown
+
+            
+            # Mantle viscosity at the pressure of the lid base (Pl)
+            self.etam[i] = suppf.calculate_viscosity_cont(self, self.Tm[i], self.Pl[i])
+
             # Average viscosity near the bottom TBL (etab) and at the CMB (etac)
             if (Pc<25e+9): #Pa
                 self.etac[i] = suppf.calculate_viscosity(self, self.Tc[i], Pc)
@@ -278,6 +299,7 @@ class interior_evolution:
             else:
                 self.delta_c[i] = 0.0
                 self.qc[i] = 0.0
+
                         
             #############################################################################
             """melt calculations"""
@@ -305,7 +327,6 @@ class interior_evolution:
             Tsolr_ini = suppf.calculate_dry_solidus(Pr) - delta_T_sol
             Tliqr = suppf.calculate_dry_liquidus(Pr) 
             Tsolr = Tsolr_ini + self.depl[i-1]*(Tliqr - Tsolr_ini)   
-            Tsolr = Tsolr_ini
 
             ra = np.linspace(self.Rc + self.delta_c[i], self.Rp - self.Dl[i-1], npta) 
             Ta = suppf.calculate_adiabat(self, npta, self.Tm[i], Pm, Pb)
@@ -319,13 +340,17 @@ class interior_evolution:
 
             # Upper boundary layer
             rs = np.linspace(self.Rp - self.delta_s[i] - self.Dl[i-1], self.Rp - self.Dl[i-1], npts) 
-            Trs = np.linspace(Ta[npts-1], self.Tl[i], npts)
-            Prs = self.rhom*self.g*(self.Rp - rs)
+          #  Trs = np.linspace(Ta[npts-1], self.Tl[i], npts)
+            Trs = np.linspace(Ta[-1], self.Tl[i], npts)
+           # Prs = self.rhom*self.g*(self.Rp - rs)
+            Prs = self.rhom*self.g*(self.Rp - rs - self.Dcr[i-1]) + self.rhocr*self.g*self.Dcr[i-1]
 
             # Lithosphere without crust
             rl = np.linspace(self.Rp - self.Dl[i-1], self.Rp - self.Dcr[i-1], nptl)
             Trl = np.linspace(self.Tl[i],self.Tcr[i], nptl)        
-            Prl = self.rhom*self.g*(self.Rp - rl)
+           # Prl = self.rhom*self.g*(self.Rp - rl)
+            Prl = self.rhom*self.g*(self.Rp - rl -self.Dcr[i-1])  + self.rhocr*self.g*self.Dcr[i-1]
+
 
             # Crust
             rcr = np.linspace(self.Rp - self.Dcr[i-1], self.Rp, nptc)    
@@ -339,6 +364,7 @@ class interior_evolution:
             # interpolating P and T
             Tprof = np.interp(r, rtemp, Ttemp) 
             Pprof = np.interp(r, rtemp, Ptemp)      
+
             
             # Partial melt zone
             idx_meltzone = np.argwhere((Pprof<self.Pcrossover) & (Tprof > Tsolr)) 
@@ -373,7 +399,8 @@ class interior_evolution:
             for idx in idx_meltzone[:, 0]: 
                 if (Pprof[idx] < self.Pcrossover) and (idx < npt -1):  
                     it=it+1
-                    F =  (Tprof[idx] - Tsolr[idx])/(Tliqr[idx] - Tsolr_ini[idx])#**1.5 #determine melt fraction
+                   # F =  (Tprof[idx] - Tsolr[idx])/(Tliqr[idx] - Tsolr_ini[idx])#**1.5 #determine melt fraction
+                    F =  (Tprof[idx] - Tsolr_ini[idx])/(Tliqr[idx] - Tsolr_ini[idx])#**1.5 #determine melt fraction
                     if (F > 0.0):
                         F = min(F,1.0)
                         V = 4./3.*np.pi*(((r[idx]+r[idx+1])/2)**3 - ((r[idx]+r[idx-1])/2)**3) # volume of the meltzone
@@ -743,6 +770,8 @@ class interior_evolution:
                 self.X_Sm_liq[i] = self.X_Sm_liq[i]/Vmelt
                 self.X_Eu_liq[i] = self.X_Eu_liq[i]/Vmelt
                 self.X_Lu_liq[i] = self.X_Lu_liq[i]/Vmelt
+
+                print('XH', self.X_H2O_liq[i])
                 
                 
                 self.F_av[i] = Vmelt/Vmeltzone  # averaged melt fraction in the melt zone at each time step
@@ -765,14 +794,15 @@ class interior_evolution:
                 self.D_Sm_mean[i] =  self.D_Sm_mean[i]/Vmelt
                 self.D_Eu_mean[i] =  self.D_Eu_mean[i]/Vmelt
                 self.D_Lu_mean[i] =  self.D_Lu_mean[i]/Vmelt
-                 
-                    
+
+
             # total mass for each species HPE in secondary crust
             if self.tectonics=='SL':
                 self.Mscr_U238[i] = self.Mscr_U238[i-1] + self.X_U238_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
                 self.Mscr_U235[i] = self.Mscr_U235[i-1] + self.X_U235_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
                 self.Mscr_Th232[i]= self.Mscr_Th232[i-1] + self.X_Th232_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
                 self.Mscr_K40[i]  = self.Mscr_K40[i-1] + self.X_K40_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
+                #self.Mscr_H2O[i]  = self.X_H2O_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
                 self.Mscr_H2O[i]  = self.Mscr_H2O[i-1] + self.X_H2O_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
                 self.Mscr_CO2[i]  = self.Mscr_CO2[i-1] + self.X_CO2_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
                 self.Mscr_K[i]  = self.Mscr_K[i-1] + self.X_K_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
@@ -797,35 +827,30 @@ class interior_evolution:
 
 
             # mantle convection velocity
-            u_vel = self.u0 *(self.Ra[i]/self.Racrit)**(2*self.beta)
+           # u_vel = self.u0 *(self.Ra[i]/self.Racrit)**(2*self.beta)  # Morschhauser 2011
+            theta = self.E*(self.Tm[i]-self.Tcr[i])/(self.R_gas*self.Tm[i]**2) # Solomatov & Morosi 2000
+            u_vel = 0.38*kappa/self.Dm[i-1]*(self.Ra[i]/theta)**(0.5)          # Solomatov & Morosi 2000
         
             # Stefan number
             self.St[i] = (self.L/self.cm)*(dVmelt_dTm/Vcm)
 
 
-            print("Tm:", self.Tm[i])
-            print("Tl:", self.Tl[i])
-            print("Delta T:", self.Tm[i] - self.Tl[i] + dTc)
-
-            print("etam:", self.etam[i])
-            print("Ra:", self.Ra[i])
-            print("u_vel:", u_vel)
-            print("Vmelt:", Vmelt)
-            print("Vmeltzone:", Vmeltzone)
-            print("F_av:", self.F_av[i])
 
             
             ###############################################################
             """Volatile outgassing
                - simplistic first-order approach using outgassing efficiency factor """
             ###############################################################
+
+            M_H2O_new = (self.X_H2O_liq[i]* self.Dcr_prod[i-1]* (4*np.pi*self.Rcr[i-1]**2) * self.rhocr)
+
             
             self.M_degas_CO2_dt[i] = self.oeff_CO2*self.X_CO2_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
-            self.M_degas_H2O_dt[i] = self.oeff_H2O*self.X_H2O_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
+            self.M_degas_H2O_dt[i] = self.oeff_H2O*M_H2O_new #self.X_H2O_liq[i]*self.Dcr_prod[i-1]*(4*np.pi*self.Rcr[i-1]**2)*self.rhocr
             self.M_degas_H2_dt[i] = 0.0
             self.M_degas_CH4_dt[i] = 0.0
             self.M_degas_CO_dt[i] = 0.0
-            
+    
             #sum of all outgassed H2O & CO2, in magma outgassing code we calculate only outgassing with crystallization, not over time
             self.M_H2_gas[i] = self.M_H2_gas[i-1] +  self.M_degas_H2_dt[i]
             self.M_H2O_gas[i] = self.M_H2O_gas[i-1] +  self.M_degas_H2O_dt[i]  
@@ -833,7 +858,7 @@ class interior_evolution:
             self.M_CO_gas[i] = self.M_CO_gas[i-1] +  self.M_degas_CO_dt[i]
             self.M_CO2_gas[i] = self.M_CO2_gas[i-1] + self.M_degas_CO2_dt[i]
             
-            # Mass of CO2 in secondary crust
+            # Mass of H2O and CO2 in secondary crust
             self.Mscr_H2O[i] = self.Mscr_H2O[i] - self.M_degas_H2O_dt[i] 
             self.Mscr_CO2[i] = self.Mscr_CO2[i] - self.M_degas_CO2_dt[i] 
                 
@@ -855,7 +880,6 @@ class interior_evolution:
         
             self.Vcr_prod[i] = u_vel*Vmelt/(2*D)*self.dt
 
-        
             if self.tectonics == 'SL':
                 self.Dcr[i] = self.Dcr[i-1] + self.Dcr_prod[i] #m
 
@@ -896,6 +920,7 @@ class interior_evolution:
                     self.Mscr_Eu[i]  = self.Mscr_Eu[i]*Delam_ratio
                     self.Mscr_Lu[i]  = self.Mscr_Lu[i]*Delam_ratio
 
+
                     self.Rcr[i] = self.Rp-self.Dcr[i] 
 
                 elif self.eclogite =='yes': # crust delamination through eclogite dripping: eclogite formation conditions set maximim crust thickness
@@ -904,7 +929,7 @@ class interior_evolution:
                     if (Dcr_old == 0):
                         Dcr_old = 1.0
                     Pcr = self.Dcr[i]*self.rhocr*self.g/1e9 #GPa
-                    Dcr_max = 1.2e9/(self.rhocr*self.g)         #12e9 Pa for eclogite formation
+                    Dcr_max = 1.2e9/(self.rhocr*self.g)         #1.2e9 Pa for eclogite formation
                     P_Dcrmax = Dcr_max*self.rhocr*self.g/1e9
                     
                     if self.Tcr[i]>700:
@@ -925,6 +950,7 @@ class interior_evolution:
                         self.Mscr_Sm[i]  = self.Mscr_Sm[i]*Delam_ratio
                         self.Mscr_Eu[i]  = self.Mscr_Eu[i]*Delam_ratio
                         self.Mscr_Lu[i]  = self.Mscr_Lu[i]*Delam_ratio
+
 
                         self.Rcr[i] = self.Rp-self.Dcr[i] 
                         self.Dl[i] = max(self.Dl[i],self.Dl_cr+self.Dcr[i])
@@ -983,6 +1009,7 @@ class interior_evolution:
             if (self.tectonics=='SL'):
                # self.Mm_H2O[i] = self.X0_H2O*Mm - self.Mcr_H2O[i] 
                 self.Mm_H2O[i] = self.X0_H2O*Mm- self.Mcr_H2O[i]- self.M_H2O_gas[i]
+               # self.Mm_H2O[i] =  self.Mm_H2O[0] - self.Mcr_H2O[i] - self.M_H2O_gas[i] 
                 self.Mm_CO2[i] = self.X0_CO2*Mm - self.Mcr_CO2[i] 
             else:
                 self.Mm_H2O[i] = self.X0_H2O*Mm - self.M_degas_H2O_dt[i]
@@ -1024,8 +1051,15 @@ class interior_evolution:
             self.Xcrust_HPE[i] = self.Mcr_HPE[i]/(self.Mm_HPE[i]+self.Mcr_HPE[i])
 
             
-            Depl_H2O = ((self.X0_H2O-self.Xm_H2O[i])/self.X0_H2O)*100
+          #  Depl_H2O = ((self.X0_H2O-self.Xm_H2O[i])/self.X0_H2O)*100
+            Depl_H2O = (1-(self.Xm_H2O[i]/self.X0_H2O))*100
             print("depl_H2O", Depl_H2O )
+
+            print("Initial H2O:",self.Mm_H2O[0])
+            print("Mantle H2O:", self.Mm_H2O[i])
+            print("Crust H2O:", self.Mcr_H2O[i])
+            print("Secondary crust H2O:", self.Mscr_H2O[i])
+            print("Atmospheric H2O:", self.M_H2O_gas[i])
 
         # Write timeseries on file
         if not(outfile):

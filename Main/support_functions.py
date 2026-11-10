@@ -319,9 +319,6 @@ def set_initial_conditions(self):
     self.Pcr[0] = self.rhocr*self.g*self.Dcr[0]
     self.Pl[0] = self.rhom*self.g*(self.Dl[0]-self.Dcr[0]) +  self.Pcr[0]
     
-    self.etam[0]    = calculate_viscosity(self, self.Tm[0], self.Pl[0])   
-    self.etac[0]    = calculate_viscosity(self, self.Tc[0], self.rhom*self.g*D) 
-    self.etab[0]    = calculate_viscosity(self, self.Tb[0], self.rhom*self.g*D) 
     self.Dm[0] = D-self.Dl[0]
     if self.core_cooling =='yes':
         self.delta_c[0] = self.delta_c0   # Initial thickness of the bottom TBL
@@ -386,6 +383,23 @@ def calculate_viscosity_CMB(s, T, P): #, V
 
     return eta
 
+#####################################################
+def calculate_viscosity_cont(s, T, P, Ptr=25e9):
+    """Upper-mantle law (calculate_viscosity) up to Ptr. Above Ptr, the
+    lower-mantle activation volume of calculate_viscosity_CMB is used,
+    rescaled so that the viscosity is continuous at Ptr."""
+#####################################################
+
+    def V_down(P):
+        return (1.38 + 2.15*np.exp(-0.065*(P/1e9 + 10)**0.485))/1e6
+
+    if P <= Ptr:
+        eta = calculate_viscosity(s, T, P)
+    else:
+        eta = calculate_viscosity(s, T, Ptr)*np.exp((P*V_down(P) - Ptr*V_down(Ptr))/(s.Rg*T))
+
+    return eta
+
 
 ###################################################################################################
 def calculate_thermal_expansivity(T, P):
@@ -425,7 +439,10 @@ def calculate_adiabat(s, n_layers, Tm, Pm, Pb):
             alpha = calculate_thermal_expansivity(Tprof[i], Pprof[i]/1e9)
             Tprof[i+1] = Tprof[i] + alpha*Tprof[i]/s.rhom/s.cm * dP
     else:
-        Tprof = Tm * np.exp(s.alpha * Pprof / s.rhom /s.cm)
+      #  Tprof = Tm * np.exp(s.alpha * Pprof / s.rhom /s.cm)
+        Tprof = Tm * np.exp(s.alpha * (Pprof - Pm) / s.rhom / s.cm) #!!!adiabat anchored at the top of the adiabatic layer: T(Pm) = Tm
+        
+    
             
     return Tprof
 
@@ -465,8 +482,11 @@ def calculate_conductive_two_layers(k1,k2,Q1,Q2,T1,T2,R1,R2,RX):
     b = [T1+(Q1*R1**2/(6*k1)),T2+(Q2*R2**2/(6*k2)),-(Q1*RX**2)/(6*k1) + (Q2*RX**2)/(6*k2),-(Q1*RX)/(3*k1)+(Q2*RX)/(3*k2)]
     C = np.linalg.solve(A, b)
          
-    TX = -Q1*RX**2/(6*k1) - C[0]/(k1*RX) + C[1]
-    TX = -Q2*RX**2/(6*k2) - C[2]/(k2*RX) + C[3]
+    TX1 = -Q1*RX**2/(6*k1) - C[0]/(k1*RX) + C[1]
+    TX2 = -Q2*RX**2/(6*k2) - C[2]/(k2*RX) + C[3]
+
+    assert np.isclose(TX1, TX2, rtol=1e-8, atol=1e-8)
+    TX = 0.5*(TX1 + TX2)
     
     q1l = -k2*(-Q2*RX/(3*k2)+C[2]/(k2*RX**2))
     q1lb = -k1*(-Q1*RX/(3*k1)+C[0]/(k1*RX**2))

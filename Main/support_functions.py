@@ -504,23 +504,23 @@ def calculate_dry_solidus(P):
     Account for H2O influence in interior_evolution"""
 ######################################################################################
     
-    #Tsol = np.where(P>15, 1761+36.918*P-0.065444*P**2+7.6686e-5*P**3-3.09272e-8*P**4,1409+134.2*P-6.581*P**2+0.1054*P**3)
+    Tsol = np.where(P>15, 1761+36.918*P-0.065444*P**2+7.6686e-5*P**3-3.09272e-8*P**4,1409+134.2*P-6.581*P**2+0.1054*P**3)
 
-    p_trans1 = 10
-    p_trans2 = 100
+  #  p_trans1 = 10
+  #  p_trans2 = 100#
 
-    fac1=10
-    fac2=0.05
+   # fac1=10
+   # fac2=0.05
 
     # 0<10 GPa, Morschhauser 2011
-    T_sol_1 = 1409.15 + (134.2 * P) - (6.581 * (P ** 2)) + (0.1054 * (P ** 3))
-    # 10<100 GPa, de Smet 1999
-    T_sol_2 = (1835+ (36.918 * P)- (0.065444 * (P ** 2))+ (7.6686e-5 * (P ** 3))- (3.09272e-8 * (P ** 4)))
-    # > 100 GPa, Stixrude 2014
-    T_liq_3 = 5400*(P/140)**0.480
-    T_sol_3 = T_liq_3 * (1 - np.log(0.79)) ** (-1)
+   # T_sol_1 = 1409.15 + (134.2 * P) - (6.581 * (P ** 2)) + (0.1054 * (P ** 3))
+   # # 10<100 GPa, de Smet 1999
+   # T_sol_2 = (1835+ (36.918 * P)- (0.065444 * (P ** 2))+ (7.6686e-5 * (P ** 3))- (3.09272e-8 * (P ** 4)))
+   # # > 100 GPa, Stixrude 2014
+   # T_liq_3 = 5400*(P/140)**0.480
+   # T_sol_3 = T_liq_3 * (1 - np.log(0.79)) ** (-1)
 
-    Tsol = (T_sol_1 + (T_sol_2 - T_sol_1) * (np.arctan((P - p_trans1)*fac1) + np.pi/2)/np.pi + (T_sol_3 - T_sol_2) * (np.arctan((P - p_trans2)*fac2) + np.pi/2)/np.pi)
+   # Tsol = (T_sol_1 + (T_sol_2 - T_sol_1) * (np.arctan((P - p_trans1)*fac1) + np.pi/2)/np.pi + (T_sol_3 - T_sol_2) * (np.arctan((P - p_trans2)*fac2) + np.pi/2)/np.pi)
     
     return Tsol
 
@@ -531,22 +531,22 @@ def calculate_dry_liquidus(P):
     Account for H2O influence in interior_evolution"""
 ######################################################################################
     
-   # Tliq= np.where(P>15,1761+75+36.918*P-0.065444*P**2+7.6686e-5*P**3-3.09272e-8*P**4,2035.0+57.46*P-3.487*P**2+0.0769*P**3)
+    Tliq= np.where(P>15,1761+75+36.918*P-0.065444*P**2+7.6686e-5*P**3-3.09272e-8*P**4,2035.0+57.46*P-3.487*P**2+0.0769*P**3)
 
-    p_trans1 = 10
-    p_trans2 = 100
+   # p_trans1 = 10
+   # p_trans2 = 100
 
-    fac1=10
-    fac2=0.05
+    #fac1=10
+    #fac2=0.05
 
-    # 0<10 GPa
-    T_liq_1 = 2035.15+(57.46*P)-(3.487*(P**2))+(0.0769*(P**3))
-    # 10<100 GPa
-    T_liq_2 = 1980+(36.918*P)-(0.065444*(P**2))+(7.6686*1e-5*(P**3))-((3.09272*1e-8)*(P**4))
-    #melt law for 10 < P_GPa <= 100
-    T_liq_3=5400*(P/140)**0.480
+   # # 0<10 GPa
+   # T_liq_1 = 2035.15+(57.46*P)-(3.487*(P**2))+(0.0769*(P**3))
+   # # 10<100 GPa
+   # T_liq_2 = 1980+(36.918*P)-(0.065444*(P**2))+(7.6686*1e-5*(P**3))-((3.09272*1e-8)*(P**4))
+   # #melt law for 10 < P_GPa <= 100
+   # T_liq_3=5400*(P/140)**0.480
 
-    Tliq = (T_liq_1 + (T_liq_2 - T_liq_1) * (np.arctan((P - p_trans1)*fac1) + np.pi/2)/np.pi + (T_liq_3 - T_liq_2) * (np.arctan((P - p_trans2)*fac2) + np.pi/2)/np.pi)
+   # Tliq = (T_liq_1 + (T_liq_2 - T_liq_1) * (np.arctan((P - p_trans1)*fac1) + np.pi/2)/np.pi + (T_liq_3 - T_liq_2) * (np.arctan((P - p_trans2)*fac2) + np.pi/2)/np.pi)
     
     return Tliq
 

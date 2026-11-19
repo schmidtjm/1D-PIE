@@ -290,7 +290,12 @@ class interior_evolution:
 
                 # Update bottom TBL thickness
                # self.delta_c[i] = (self.km_b*self.etab[i]*Racrit_int/(self.rhom*self.alpha*gCMB*dTc))**self.beta  
-                self.delta_c[i] = (self.km_b*self.etab[i]*Racrit_int_b/(self.rhom*self.alpha*gCMB*dTc))**self.beta 
+                
+               # self.delta_c[i] = (self.km_b*self.etab[i]*Racrit_int_b/(self.rhom*self.alpha*gCMB*dTc))**self.beta 
+               # self.delta_c[i] = min(self.delta_c[i],2*self.delta_s[i])
+
+                kappa_b = self.km_b/(self.rhom*self.cm)
+                self.delta_c[i] = (kappa_b*self.etab[i]*Racrit_int_b/(self.rhom*self.alpha*gCMB*dTc))**self.beta
                 self.delta_c[i] = min(self.delta_c[i],2*self.delta_s[i])
                 
                 # CMB heat flux
@@ -771,7 +776,7 @@ class interior_evolution:
                 self.X_Eu_liq[i] = self.X_Eu_liq[i]/Vmelt
                 self.X_Lu_liq[i] = self.X_Lu_liq[i]/Vmelt
 
-                print('XH', self.X_H2O_liq[i])
+               # print('XH', self.X_H2O_liq[i])
                 
                 
                 self.F_av[i] = Vmelt/Vmeltzone  # averaged melt fraction in the melt zone at each time step
@@ -1023,7 +1028,7 @@ class interior_evolution:
             self.Xm_Th232[i] =self.Mm_Th232[i]/self.Mm_evol[i]
             self.Xm_K40[i] = self.Mm_K40[i]/self.Mm_evol[i]
             self.Xm_H2O[i] = self.Mm_H2O[i]/self.Mm_evol[i]
-            print("self.Xm_H2O[i]",self.Xm_H2O[i])
+          #  print("self.Xm_H2O[i]",self.Xm_H2O[i])
             self.Xm_CO2[i] = self.Mm_CO2[i]/self.Mm_evol[i]
             self.Xm_HPE[i] = self.Mm_HPE[i]/self.Mm_evol[i]
             self.Xm_K[i] = self.Mm_K[i]/self.Mm_evol[i]
@@ -1035,7 +1040,7 @@ class interior_evolution:
 
             self.Xmantle_HPE[i] = self.Mm_HPE[i]/(self.Mm_HPE[i]+self.Mcr_HPE[i])
             self.Xmantle_H2O[i] = self.Mm_H2O[i]/(self.Mm_H2O[i]+self.Mcr_H2O[i]+self.M_H2O_gas[i])
-            print("Xmantle_H2O",self.Xmantle_H2O[i])
+          #  print("Xmantle_H2O",self.Xmantle_H2O[i])
             self.Xmantle_K[i] = self.Mm_K[i]/(self.Mm_K[i]+ self.Mcr_K[i])
             
             self.X_gas_H2O[i] = self.M_H2O_gas[i]/(self.Mm_H2O[i]+self.Mcr_H2O[i]+self.M_H2O_gas[i])
@@ -1053,13 +1058,13 @@ class interior_evolution:
             
           #  Depl_H2O = ((self.X0_H2O-self.Xm_H2O[i])/self.X0_H2O)*100
             Depl_H2O = (1-(self.Xm_H2O[i]/self.X0_H2O))*100
-            print("depl_H2O", Depl_H2O )
+          #  print("depl_H2O", Depl_H2O )
 
-            print("Initial H2O:",self.Mm_H2O[0])
-            print("Mantle H2O:", self.Mm_H2O[i])
-            print("Crust H2O:", self.Mcr_H2O[i])
-            print("Secondary crust H2O:", self.Mscr_H2O[i])
-            print("Atmospheric H2O:", self.M_H2O_gas[i])
+           # print("Initial H2O:",self.Mm_H2O[0])
+           # print("Mantle H2O:", self.Mm_H2O[i])
+           # print("Crust H2O:", self.Mcr_H2O[i])
+           # print("Secondary crust H2O:", self.Mscr_H2O[i])
+           # print("Atmospheric H2O:", self.M_H2O_gas[i])
 
         # Write timeseries on file
         if not(outfile):

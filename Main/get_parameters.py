@@ -65,8 +65,8 @@ def get_parameters(self):
     self.etaref   = 1e19 #1e21          # reference viscosity (Pa*s)
     self.Rg       = 8.3144        # Gas constant (J/(mol K))
     self.u0       = 2e-12         # Convection speed scale (m/s) (Morschhauser 2011)
-    self.Dcr0     = 30000        # initial crust thickness (m); if set too small, the surface heat flux qs is initially too high
-    self.Dl0      = 100000         # initial lithosphere thickness (m)
+    self.Dcr0     = 5000        # initial crust thickness (m); if set too small, the surface heat flux qs is initially too high
+    self.Dl0      = 300000         # initial lithosphere thickness (m)
     self.Dl_min   = 1000          # minimum lithosphere thickness (m) must be >= self.Dl_cr
     self.Dl_cr    = 1000          # differenz zwischen lithosphäre und Kruste
     self.Mscr0    = 0             # initial mass of secondary crust [kg]

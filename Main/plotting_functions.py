@@ -1131,7 +1131,7 @@ def plot_profiles_evolution_zoom(s):
     #Pmax = 24e9 
     #dmin = Pmax/s.rhom/s.g
    # rmin = s.Rp-s.Rc# (s.Rp - dmin)
-    D =400e3 #km depth
+    D =1000e3 #km depth
     rmin = s.Rp-D
     Pmax = s.rhom*s.g*(s.Rp-rmin) #np.max(Pprof)
     Pmin = 0 # pressure at surface
@@ -1143,7 +1143,7 @@ def plot_profiles_evolution_zoom(s):
     Pmax=Pmax/1e9
     
     Tmin = s.Ts
-    Tmax = 2400  #np.max(Tprof)
+    Tmax = np.max(Tprof)
     
     levsT_cont = np.arange(Tmin, Tmax, 10)
     levsT_disc = np.arange(Tmin, Tmax, 300)

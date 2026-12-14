@@ -6,6 +6,7 @@ from statistics import mean
 from get_input import *
 from get_parameters import *
 import support_functions as suppf
+import partitioning as part
 import plotting_functions as plotf
 import json
 #################################################################
@@ -219,6 +220,7 @@ class interior_evolution:
                 else:
                     self.Tcr[i] = suppf.calculate_conductive_two_layers(self.kcr,self.km,self.Qcr[i]*self.rhocr,self.Qm[i]*self.rhom,
                                                                         self.Ts,self.Tl[i],self.Rp,self.Rl[i-1],self.Rcr[i-1]) 
+                    
                     
                     if (self.Tcr_cut == 'yes'): # Tcr is not allowed to become larger than Tsol
                         self.Tcr[i] = suppf.Tcr_cut_melt(self, i) 
@@ -435,329 +437,17 @@ class interior_evolution:
                     self.X_CO2_liq[i] = self.X_CO2_liq[i] + self.X_CO2_melt[i]*F*V # to be averaged concentration in melt
                     
                     
+                    # Partition coefficients (see partitioning.py)
                     if self.partitioning_calc == 'no':
-                        # bulk partition coefficients (single parameters from literature)
-                        D_U_bulk = self.Ol/100*self.D_U_Ol + self.Opx/100*self.D_U_Opx + self.Cpx/100*self.D_U_Cpx_const + self.Grt/100*self.D_U_Grt
-                        D_K_bulk = self.Ol/100*self.D_K_Ol + self.Opx/100*self.D_K_Opx + self.Cpx/100*self.D_K_Cpx_const + self.Grt/100*self.D_K_Grt
-                        D_Th_bulk = self.Ol/100*self.D_Th_Ol + self.Opx/100*self.D_Th_Opx + self.Cpx/100*self.D_Th_Cpx_const + self.Grt/100*self.D_Th_Grt
-                        D_Ce_bulk = self.Ol/100*self.D_Ce_Ol + self.Opx/100*self.D_Ce_Opx + self.Cpx/100*self.D_Ce_Cpx_const + self.Grt/100*self.D_Ce_Grt 
-                        D_La_bulk = self.Ol/100*self.D_La_Ol + self.Opx/100*self.D_La_Opx + self.Cpx/100*self.D_La_Cpx_const + self.Grt/100*self.D_La_Grt
-                        D_Sm_bulk = self.Ol/100*self.D_Sm_Ol + self.Opx/100*self.D_Sm_Opx + self.Cpx/100*self.D_Sm_Cpx_const + self.Grt/100*self.D_Sm_Grt
-                        D_Eu_bulk = self.Ol/100*self.D_Eu_Ol + self.Opx/100*self.D_Eu_Opx + self.Cpx/100*self.D_Eu_Cpx_const + self.Grt/100*self.D_Eu_Grt
-                        D_Lu_bulk = self.Ol/100*self.D_Lu_Ol + self.Opx/100*self.D_Lu_Opx + self.Cpx/100*self.D_Lu_Cpx_const + self.Grt/100*self.D_Lu_Grt 
-                        
-                        # heat producing elements 
-                        self.X_U238_liq[i] = self.X_U238_liq[i] + (self.Xm_U238[i-1]/F)*(1-(1-F)**(1/D_U_bulk))*F*V 
-                        self.X_U235_liq[i] = self.X_U235_liq[i] +(self.Xm_U235[i-1]/F)*(1-(1-F)**(1/D_U_bulk))*F*V
-                        self.X_K40_liq[i] = self.X_K40_liq[i] + (self.Xm_K40[i-1]/F)*(1-(1-F)**(1/D_K_bulk))*F*V
-                        self.X_Th232_liq[i] = self.X_Th232_liq[i] + (self.Xm_Th232[i-1]/F)*(1-(1-F)**(1/D_Th_bulk))*F*V 
-                        self.X_H2O_liq[i] = self.X_H2O_liq[i] + (self.Xm_H2O[i-1]/F)*(1-(1-F)**(1/D_Ce_bulk))*F*V #concentration of water in the melt
-                        self.X_K_liq[i] = self.X_K_liq[i] + (self.Xm_K[i-1]/F)*(1-(1-F)**(1/D_K_bulk))*F*V
-                        self.X_La_liq[i] = self.X_La_liq[i] + (self.Xm_La[i-1]/F)*(1-(1-F)**(1/D_La_bulk))*F*V
-                        self.X_Ce_liq[i] = self.X_Ce_liq[i] + (self.Xm_Ce[i-1]/F)*(1-(1-F)**(1/D_Ce_bulk))*F*V
-                        self.X_Sm_liq[i] = self.X_Sm_liq[i] + (self.Xm_Sm[i-1]/F)*(1-(1-F)**(1/D_Sm_bulk))*F*V
-                        self.X_Eu_liq[i] = self.X_Eu_liq[i] + (self.Xm_Eu[i-1]/F)*(1-(1-F)**(1/D_Eu_bulk))*F*V
-                        self.X_Lu_liq[i] = self.X_Lu_liq[i] + (self.Xm_Lu[i-1]/F)*(1-(1-F)**(1/D_Lu_bulk))*F*V
-                        
+                        # constant literature values
+                        D_U, D_K, D_Th, D_Ce, D_La, D_Sm, D_Eu, D_Lu = part.calculate_constant_Ds(self)
                     else:
-                        # Partition coefficient calculations for HPE, Ce (here: implicity H2O), La, Sm, Eu, Lu
-                        mol_ox = np.divide(self.wt_perc_comp, self.wt_perc_molm )
-                        oxy = np.multiply(mol_ox, self.n_oxy)
-                        S_ox = sum(oxy)  #Sum of mole oxygen
-                        cat = np.multiply(mol_ox, self.n_cat)
-                        S_cat = sum(cat) #sum of mole cations
-                
-                        norm = 6  #calculated to 6 oxygens
-                        mol2 = np.multiply(norm,self.n_cat)
-                        mol = (norm*cat)/S_ox
-                
-                        JD = mol[8]; #NaAlSi2O6, Na 
-                        KT = mol[9]; #KAlSi2O6, K
-                        CT = mol[1]; #CaTiSi2O6, Ti 
-                        CATS = mol[2] - 2*CT - JD - KT; #CaAl2SiO6, Al - 2Ti - Na - K
-                        DI = mol[7] - CT; #Ca(Mg,Fe,Mn)Si2O6, Ca-CaAl2SiO6-CT
-                        OL = 1/3*(mol[1] + mol[4] + mol[5] - DI); #(Mg,Fe,Mn)3Si1.5O6, 1/3(Mg + Fe + Mn - Ca(Mg,Fe,Mn)Si2O6
-                        QZ = 1/3*(mol[0] - 2*KT - 2*JD - 2*DI - CATS - 1.5*OL); #Si3O6, 1/3*(Si - 2*K - 2*Na - 2Ca(Mg,Fe,Mn)Si2O6 - CaAl2SiO6 - 1.5*(Mg,Fe,Mn)3Si1.5O6)
-                    
-                        sum_melt = JD+KT+CT+CATS+DI+OL+QZ
-                        JD   = JD/sum_melt
-                        KT   = KT/sum_melt
-                        CT   = CT/sum_melt
-                        CATS = CATS/sum_melt
-                        DI   = DI/sum_melt
-                        OL   = OL/sum_melt
-                        QZ   = QZ/sum_melt
-                        
-                        #mole fraction of NaAlSi2O6 in the crystal
-                        X_Jd = JD*np.exp((10367 + 2100*Pprof[idx]/1e9 - 165*(Pprof[idx]/1e9)**2)/Tprof[idx] - 10.27 + 0.358*Pprof[idx]/1e9 - 0.0184*(Pprof[idx]/1e9)**2)
-                        
-                        #Ti content of cpx on M1 site 
-                        X_Ti = CT*(0.374 + 1.5*X_Jd)
-                        
-                        #Cr in crystal M1 site
-                        X_Cr = 5*mol[3]
-
-                        # molar fraction of Al on M1 lattice site
-                        X_Al_M1 = CATS + JD 
-                        
-                        
-                        #calculate Mg_cpx and magnesium number Mg_nr
-                        Mg_nr = self.wt_perc_comp[6]/(self.wt_perc_comp[6] + self.wt_perc_comp[4])
-                        A = Mg_nr/(1 - Mg_nr)
-                        B = 0.108 + 0.323*Mg_nr
-                        Mg_cpx = A/(A + B)
-                        
-                        #activity of CaAl2SiO6 component in cpx
-                        a_cats = (CT + CATS + DI)*(CATS + JD + KT)*np.exp((76469 - 62.078*Tprof[idx] + 12430*Pprof[idx]/1e9 - 870*(Pprof[idx]/1e9)**2)/(self.R_gas*Tprof[idx]))
-                        
-                        if a_cats > 0.4:
-                            a_cats = 0.4
-                            
-                        
-                        #activity of CaMgSi2O6
-                        a_Di = DI*Mg_nr*np.exp((132650 - 82.152*Tprof[idx] + 13860*Pprof[idx]/1e9 - 1130*(Pprof[idx]/1e9)**2)/(self.R_gas*Tprof[idx]))
-                        
-                        #amount of Ca in M2 site
-                        X_Ca = (a_cats*Mg_nr + a_Di)/(Mg_cpx*(1 - X_Cr - X_Ti))
-                        
-                        #Mg on M1 site
-                        X_Mg = Mg_nr*(1 - X_Cr - X_Ti - (a_cats/X_Ca))
-                        
-                        # Cpx partition coefficients
-                        D_Na = np.exp(((2183 + 2517*Pprof[idx]/1e9 - 157*(Pprof[idx]/1e9)**2)/Tprof[idx]) - 4.575 - 0.5149*Pprof[idx]/1e9 + 0.0475*(Pprof[idx]/1e9)**2) # "reference coefficient", Eq 24 for general use, Schmidt and Noack
-                       # D_Na = np.exp(((2508 + 2333*Pprof[idx]/1e9 - 138.5*(Pprof[idx]/1e9)**2)/Tprof[idx]) - 4.514 - 0.4791*Pprof[idx]/1e9 + 0.0415*(Pprof[idx]/1e9)**2) # "reference coefficient", Eq 25 along solidus, Schmidt and Noack
-                    
-                             
-                        # K
-                        R0_K = (((0.974 + 0.067*X_Ca) - 0.051*X_Al_M1)+0.12)*1e-10 #1+ = 3+ + 0.12
-                       # R0_K = (((0.974 + 0.067*X_Ca) - 0.051*a_cats/X_Ca)+0.12)*1e-10 #1+ = 3+ + 0.12
-                        E_K = (318.6 + 6.9*Pprof[idx]/1e9 - 0.036*Tprof[idx])/3 #GPa
-                        self.D_K_Cpx[i] = D_Na*np.exp((-4*np.pi*self.NA*E_K*1e9*(0.5*R0_K*(self.R_Na**2-self.R_K**2) + 1/3*(self.R_K**3 - self.R_Na**3)))/(self.R_gas*Tprof[idx]))  #Wood 2014 1+ charge ion
-                        self.D_K[i] = self.Ol/100*self.D_K_Ol + self.Opx/100*self.D_K_Opx + self.Cpx/100*self.D_K_Cpx[i] + self.Grt/100*self.D_K_Grt
-                        
-                        self.D_K_Cpx_min[i] = self.D_K_Cpx[i]
-                        if (self.D_K_Cpx[i]<self.D_K_Cpx_min[i]):
-                            self.D_K_Cpx_min[i] = self.D_K_Cpx[i]
-                    
-                         # min/max for D_bulk
-                        self.D_K_min[i] = self.D_K[i]
-                        if (self.D_K[i]<self.D_K_min[i]):
-                            self.D_K_min[i] = self.D_K[i]
-                            
-                        self.D_K_mean[i] = self.D_K_mean[i] + self.D_K[i]*F*V
-                        
-                        if (self.D_K[i]>self.D_K_max[i]):
-                            self.D_K_max[i] = self.D_K[i]
-
-                        
-                        # Th
-                       # R0_Th = (((0.974 + 0.067*X_Ca) - 0.051*a_cats/X_Ca))*1e-10 
-                        R0_Th = (((0.974 + 0.067*X_Ca) - 0.051*X_Al_M1))*1e-10 
-                        E_Th = (318.6 + 6.9*Pprof[idx]/1e9 - 0.036*Tprof[idx])*(2/3)
-                        gamma_Th= np.exp((4*np.pi*E_Th*1e9*self.NA)/(self.R_gas*Tprof[idx])*(R0_Th/2*(self.R_Th - R0_Th)**2 + 1/3*(self.R_Th - R0_Th)**3))
-                        gamma_Mg = np.exp(902*(1 - X_Mg)**2/Tprof[idx])
-                        self.D_Th_Cpx[i] = Mg_nr/(gamma_Th*X_Mg*gamma_Mg)*np.exp((214790 - 175.7*Tprof[idx] + 16420*Pprof[idx]/1e9-1500*(Pprof[idx]/1e9)**2)/(self.R_gas*Tprof[idx]))
-                      #  print(self.D_Th_Cpx[i])
-                        self.D_Th[i] = self.Ol/100*self.D_Th_Ol + self.Opx/100*self.D_Th_Opx + self.Cpx/100*self.D_Th_Cpx[i] + self.Grt/100*self.D_Th_Grt
-                        
-                        
-                        self.D_Th_Cpx_min[i]=self.D_Th_Cpx[i]
-                        if (self.D_Th_Cpx[i]<self.D_Th_Cpx_min[i]):
-                            self.D_Th_Cpx_min[i] = self.D_Th_Cpx[i]
-                            
-                        self.D_Th_Cpx_mean[i] = self.D_Th_Cpx_mean[i] + self.D_Th_Cpx[i]*F*V
-                        
-                        if (self.D_Th_Cpx[i]>self.D_Th_Cpx_max[i]):
-                            self.D_Th_Cpx_max[i] = self.D_Th_Cpx[i]
-                        
-                        # min/max for D_bulk
-                        self.D_Th_min[i] = self.D_Th[i]
-                        if (self.D_Th[i]<self.D_Th_min[i]):
-                            self.D_Th_min[i] = self.D_Th[i]
-                            
-                        self.D_Th_mean[i] = self.D_Th_mean[i] + self.D_Th[i]*F*V
-                        
-                        if (self.D_Th[i]>self.D_Th_max[i]):
-                            self.D_Th_max[i] = self.D_Th[i]
-                        
-                        # U
-                        R0_U = (((0.974 + 0.067*X_Ca) - 0.051*X_Al_M1))*1e-10 
-                       # R0_U = (((0.974 + 0.067*X_Ca) - 0.051*a_cats/X_Ca))*1e-10 
-                        E_U = (318.6 + 6.9*Pprof[idx]/1e9 - 0.036*Tprof[idx])*(2/3)
-                        self.D_U_Cpx[i] = (self.D_Th_Cpx[i]*np.exp((-4*np.pi*self.NA*E_U*1e9*(0.5*R0_U*(self.R_Th**2-self.R_U**2) + 1/3*(self.R_U**3 - self.R_Th**3)))/(self.R_gas*Tprof[idx])))
-                        self.D_U[i] = self.Ol/100*self.D_U_Ol + self.Opx/100*self.D_U_Opx + self.Cpx/100*self.D_U_Cpx[i] + self.Grt/100*self.D_U_Grt
-                       
-                        # min/max for D_Cpx
-                        self.D_U_Cpx_min[i]=self.D_U_Cpx[i]
-                        if (self.D_U_Cpx[i]<self.D_U_Cpx_min[i]):
-                            self.D_U_Cpx_min[i] = self.D_U_Cpx[i]
-
-                        self.D_U_Cpx_mean[i] = self.D_U_Cpx_mean[i] + self.D_U_Cpx[i]*F*V
-
-                        if (self.D_U_Cpx[i]>self.D_U_Cpx_max[i]):
-                            self.D_U_Cpx_max[i] = self.D_U_Cpx[i]
-
-                        # min/max D_bulk
-                        self.D_U_min[i]=self.D_U[i]
-                        if (self.D_U[i]<self.D_U_min[i]):
-                            self.D_U_min[i] = self.D_U[i]
-
-                        self.D_U_mean[i] = self.D_U_mean[i] + self.D_U[i]*F*V
-                    
-                      #  self.D_U_max[i]=self.D_U[i]
-                        if (self.D_U[i]>self.D_U_max[i]):
-                            self.D_U_max[i] = self.D_U[i]
-                            
-                        
-                        # Ce (H2O)
-                       # R0_Ce = (((0.974 + 0.067*X_Ca) - 0.051*a_cats/X_Ca))*1e-10     #3+
-                        R0_Ce = (((0.974 + 0.067*X_Ca) - 0.051*X_Al_M1))*1e-10     #3+
-                        E_Ce = (318.6 + 6.9*Pprof[idx]/1e9 - 0.036*Tprof[idx])
-                        self.D_Ce_Cpx[i] = D_Na*np.exp((-4*np.pi*self.NA*E_Ce*1e9*(0.5*R0_Ce*(self.R_Ce-R0_Ce)**2 + 1/3*(self.R_Ce-R0_Ce)**3))/(self.R_gas*Tprof[idx]))
-                        self.D_Ce[i] = self.Ol/100*self.D_Ce_Ol + self.Opx/100*self.D_Ce_Opx + self.Cpx/100*self.D_Ce_Cpx[i] + self.Grt/100*self.D_Ce_Grt
-
-                       
-                        # min/max for D_Cpx
-                        self.D_Ce_Cpx_min[i]=self.D_Ce_Cpx[i]
-                        if (self.D_Ce_Cpx[i]<self.D_Ce_Cpx_min[i]):
-                            self.D_Ce_Cpx_min[i] = self.D_Ce_Cpx[i]
-
-                        self.D_Ce_Cpx_mean[i] = self.D_Ce_Cpx_mean[i] + self.D_Ce_Cpx[i]*F*V
-
-                        if (self.D_Ce_Cpx[i]>self.D_Ce_Cpx_max[i]):
-                            self.D_Ce_Cpx_max[i] = self.D_Ce_Cpx[i]
-                            
-                       # print("D_Ce_Cpx_max", self.D_Ce_Cpx_max[i])
-
-
-                        # min/max D_bulk
-                        self.D_Ce_min[i]=self.D_Ce[i]
-                        if (self.D_Ce[i]<self.D_Ce_min[i]):
-                            self.D_Ce_min[i] = self.D_Ce[i]
-
-                        self.D_Ce_mean[i] = self.D_Ce_mean[i] + self.D_Ce[i]*F*V 
-
-
-                        if (self.D_Ce[i]>self.D_Ce_max[i]):
-                            self.D_Ce_max[i] = self.D_Ce[i]
-  
-                        
-                        # REE without Ce (all 3+ & VIII coordinated)
-                       # R0_3 = (((0.974 + 0.067*X_Ca) - 0.051*a_cats/X_Ca))*1e-10     #3+
-                        R0_3 = (((0.974 + 0.067*X_Ca) - 0.051*X_Al_M1))*1e-10     #3+
-                        E_3 = (318.6 + 6.9*Pprof[idx]/1e9 - 0.036*Tprof[idx])
-                        self.D_La_Cpx[i] = D_Na*np.exp((-4*np.pi*self.NA*E_3*1e9*(0.5*R0_3*(self.R_La-R0_3)**2 + 1/3*(self.R_La-R0_3)**3))/(self.R_gas*Tprof[idx]))
-                        self.D_La[i] = self.Ol/100*self.D_La_Ol + self.Opx/100*self.D_La_Opx + self.Cpx/100*self.D_La_Cpx[i] + self.Grt/100*self.D_La_Grt
-
-                       
-                        # min/max for D_Cpx
-                        self.D_La_Cpx_min[i]=self.D_La_Cpx[i]
-                        if (self.D_La_Cpx[i]<self.D_La_Cpx_min[i]):
-                            self.D_La_Cpx_min[i] = self.D_La_Cpx[i]
-
-                        self.D_La_Cpx_mean[i] = self.D_La_Cpx_mean[i] + self.D_La_Cpx[i]*F*V
-
-                        if (self.D_La_Cpx[i]>self.D_La_Cpx_max[i]):
-                            self.D_La_Cpx_max[i] = self.D_La_Cpx[i]
-
-                        # min/max D_bulk
-                        self.D_La_min[i]=self.D_La[i]
-                        if (self.D_La[i]<self.D_La_min[i]):
-                            self.D_La_min[i] = self.D_La[i]
-
-                        self.D_La_mean[i] = self.D_La_mean[i] + self.D_La[i]*F*V 
-
-                        if (self.D_La[i]>self.D_La_max[i]):
-                            self.D_La_max[i] = self.D_La[i]
-                        
-                        # Sm
-                        self.D_Sm_Cpx[i] = D_Na*np.exp((-4*np.pi*self.NA*E_3*1e9*(0.5*R0_3*(self.R_Sm-R0_3)**2 + 1/3*(self.R_Sm-R0_3)**3))/(self.R_gas*Tprof[idx]))
-                        self.D_Sm[i] = self.Ol/100*self.D_Sm_Ol + self.Opx/100*self.D_Sm_Opx + self.Cpx/100*self.D_Sm_Cpx[i] + self.Grt/100*self.D_Sm_Grt
-
-                       
-                        # min/max for D_Cpx
-                        self.D_Sm_Cpx_min[i]=self.D_Sm_Cpx[i]
-                        if (self.D_Sm_Cpx[i]<self.D_Sm_Cpx_min[i]):
-                            self.D_Sm_Cpx_min[i] = self.D_Sm_Cpx[i]
-
-                        self.D_Sm_Cpx_mean[i] = self.D_Sm_Cpx_mean[i] + self.D_Sm_Cpx[i]*F*V
-
-                        if (self.D_Sm_Cpx[i]>self.D_Sm_Cpx_max[i]):
-                            self.D_Sm_Cpx_max[i] = self.D_Sm_Cpx[i]
-
-                        # min/max D_bulk
-                        self.D_Sm_min[i]=self.D_Sm[i]
-                        if (self.D_Sm[i]<self.D_Sm_min[i]):
-                            self.D_Sm_min[i] = self.D_Sm[i]
-
-                        self.D_Sm_mean[i] = self.D_Sm_mean[i] + self.D_Sm[i]*F*V 
-
-                        if (self.D_Sm[i]>self.D_Sm_max[i]):
-                            self.D_Sm_max[i] = self.D_Sm[i]
-                            
-                            
-                         # Eu
-                        self.D_Eu_Cpx[i] = D_Na*np.exp((-4*np.pi*self.NA*E_3*1e9*(0.5*R0_3*(self.R_Eu-R0_3)**2 + 1/3*(self.R_Eu-R0_3)**3))/(self.R_gas*Tprof[idx]))
-                        self.D_Eu[i] = self.Ol/100*self.D_Eu_Ol + self.Opx/100*self.D_Eu_Opx + self.Cpx/100*self.D_Eu_Cpx[i] + self.Grt/100*self.D_Eu_Grt
-
-                       
-                        # min/max for D_Cpx
-                        self.D_Eu_Cpx_min[i]=self.D_Eu_Cpx[i]
-                        if (self.D_Eu_Cpx[i]<self.D_Eu_Cpx_min[i]):
-                            self.D_Eu_Cpx_min[i] = self.D_Eu_Cpx[i]
-
-                        self.D_Eu_Cpx_mean[i] = self.D_Eu_Cpx_mean[i] + self.D_Eu_Cpx[i]*F*V
-
-                        if (self.D_Eu_Cpx[i]>self.D_Eu_Cpx_max[i]):
-                            self.D_Eu_Cpx_max[i] = self.D_Eu_Cpx[i]
-
-                        # min/max D_bulk
-                        self.D_Eu_min[i]=self.D_Eu[i]
-                        if (self.D_Eu[i]<self.D_Eu_min[i]):
-                            self.D_Eu_min[i] = self.D_Eu[i]
-
-                        self.D_Eu_mean[i] = self.D_Eu_mean[i] + self.D_Eu[i]*F*V 
-
-                        if (self.D_Eu[i]>self.D_Eu_max[i]):
-                            self.D_Eu_max[i] = self.D_Eu[i]
-                            
-                        # Lu
-                        self.D_Lu_Cpx[i] = D_Na*np.exp((-4*np.pi*self.NA*E_3*1e9*(0.5*R0_3*(self.R_Lu-R0_3)**2 + 1/3*(self.R_Lu-R0_3)**3))/(self.R_gas*Tprof[idx]))
-                        self.D_Lu[i] = self.Ol/100*self.D_Lu_Ol + self.Opx/100*self.D_Lu_Opx + self.Cpx/100*self.D_Lu_Cpx[i] + self.Grt/100*self.D_Lu_Grt
-
-                       
-                        # min/max for D_Cpx
-                        self.D_Lu_Cpx_min[i]=self.D_Lu_Cpx[i]
-                        if (self.D_Lu_Cpx[i]<self.D_Lu_Cpx_min[i]):
-                            self.D_Lu_Cpx_min[i] = self.D_Lu_Cpx[i]
-
-                        self.D_Lu_Cpx_mean[i] = self.D_Lu_Cpx_mean[i] + self.D_Lu_Cpx[i]*F*V
-
-                        if (self.D_Lu_Cpx[i]>self.D_Lu_Cpx_max[i]):
-                            self.D_Lu_Cpx_max[i] = self.D_Lu_Cpx[i]
-
-                        # min/max D_bulk
-                        self.D_Lu_min[i]=self.D_Lu[i]
-                        if (self.D_Lu[i]<self.D_Lu_min[i]):
-                            self.D_Lu_min[i] = self.D_Lu[i]
-
-                        self.D_Lu_mean[i] = (self.D_Lu_mean[i] + self.D_Lu[i]*F*V) 
-                      
-                        if (self.D_Lu[i]>self.D_Lu_max[i]):
-                            self.D_Lu_max[i] = self.D_Lu[i]
-
-                        # total amount of HPE and H2O inside the melt at each time step; Partition coefficients calculated in partitioning_functions
-                        self.X_U238_liq[i] = self.X_U238_liq[i] +(self.Xm_U238[i-1]/F)*(1-(1-F)**(1/self.D_U[i]))*F*V
-                        self.X_U235_liq[i] = self.X_U235_liq[i] +(self.Xm_U235[i-1]/F)*(1-(1-F)**(1/self.D_U[i]))*F*V
-                        self.X_K40_liq[i] = self.X_K40_liq[i] + (self.Xm_K40[i-1]/F)*(1-(1-F)**(1/self.D_K[i]))*F*V
-                        self.X_Th232_liq[i] = self.X_Th232_liq[i] + (self.Xm_Th232[i-1]/F)*(1-(1-F)**(1/self.D_Th[i]))*F*V 
-                        self.X_H2O_liq[i] = self.X_H2O_liq[i] +(self.Xm_H2O[i-1]/F)*(1-(1-F)**(1/self.D_Ce[i]))*F*V 
-                        self.X_K_liq[i] = self.X_K_liq[i] +(self.Xm_K[i-1]/F)*(1-(1-F)**(1/self.D_K[i]))*F*V
-                        self.X_La_liq[i] = self.X_La_liq[i] +(self.Xm_La[i-1]/F)*(1-(1-F)**(1/self.D_La[i]))*F*V
-                        self.X_Ce_liq[i] = self.X_Ce_liq[i] +(self.Xm_Ce[i-1]/F)*(1-(1-F)**(1/self.D_Ce[i]))*F*V
-                        self.X_Sm_liq[i] = self.X_Sm_liq[i] +(self.Xm_Sm[i-1]/F)*(1-(1-F)**(1/self.D_Sm[i]))*F*V
-                        self.X_Eu_liq[i] = self.X_Eu_liq[i] +(self.Xm_Eu[i-1]/F)*(1-(1-F)**(1/self.D_Eu[i]))*F*V
-                        self.X_Lu_liq[i] = self.X_Lu_liq[i] +(self.Xm_Lu[i-1]/F)*(1-(1-F)**(1/self.D_Lu[i]))*F*V
+                        # local P-T-X dependent values
+                        D_U, D_K, D_Th, D_Ce, D_La, D_Sm, D_Eu, D_Lu = part.calculate_local_Ds(self, i, Pprof[idx], Tprof[idx], F, V)
+ 
+                    # Add HPE, H2O and REE of this cell to the melt
+                    part.add_melt_concentrations(self, i, F, V, D_U, D_K, D_Th, D_Ce, D_La, D_Sm, D_Eu, D_Lu)
+          
           
 
             if (Vmelt > 0):  
@@ -775,8 +465,6 @@ class interior_evolution:
                 self.X_Sm_liq[i] = self.X_Sm_liq[i]/Vmelt
                 self.X_Eu_liq[i] = self.X_Eu_liq[i]/Vmelt
                 self.X_Lu_liq[i] = self.X_Lu_liq[i]/Vmelt
-
-               # print('XH', self.X_H2O_liq[i])
                 
                 
                 self.F_av[i] = Vmelt/Vmeltzone  # averaged melt fraction in the melt zone at each time step
@@ -959,6 +647,7 @@ class interior_evolution:
 
                         self.Rcr[i] = self.Rp-self.Dcr[i] 
                         self.Dl[i] = max(self.Dl[i],self.Dl_cr+self.Dcr[i])
+                        self.Dl[i] = max(self.Dl[i],self.Dl_min)
 
                 else:  # no crustal delamination 
                     self.Dl[i] = max(self.Dl[i],self.Dl_cr+self.Dcr[i])   
@@ -1028,7 +717,6 @@ class interior_evolution:
             self.Xm_Th232[i] =self.Mm_Th232[i]/self.Mm_evol[i]
             self.Xm_K40[i] = self.Mm_K40[i]/self.Mm_evol[i]
             self.Xm_H2O[i] = self.Mm_H2O[i]/self.Mm_evol[i]
-          #  print("self.Xm_H2O[i]",self.Xm_H2O[i])
             self.Xm_CO2[i] = self.Mm_CO2[i]/self.Mm_evol[i]
             self.Xm_HPE[i] = self.Mm_HPE[i]/self.Mm_evol[i]
             self.Xm_K[i] = self.Mm_K[i]/self.Mm_evol[i]
@@ -1040,7 +728,6 @@ class interior_evolution:
 
             self.Xmantle_HPE[i] = self.Mm_HPE[i]/(self.Mm_HPE[i]+self.Mcr_HPE[i])
             self.Xmantle_H2O[i] = self.Mm_H2O[i]/(self.Mm_H2O[i]+self.Mcr_H2O[i]+self.M_H2O_gas[i])
-          #  print("Xmantle_H2O",self.Xmantle_H2O[i])
             self.Xmantle_K[i] = self.Mm_K[i]/(self.Mm_K[i]+ self.Mcr_K[i])
             
             self.X_gas_H2O[i] = self.M_H2O_gas[i]/(self.Mm_H2O[i]+self.Mcr_H2O[i]+self.M_H2O_gas[i])
@@ -1055,16 +742,9 @@ class interior_evolution:
             self.Xcrust_K[i] = self.Mcr_K[i]/(self.Mm_K[i]+self.Mcr_K[i])
             self.Xcrust_HPE[i] = self.Mcr_HPE[i]/(self.Mm_HPE[i]+self.Mcr_HPE[i])
 
-            
           #  Depl_H2O = ((self.X0_H2O-self.Xm_H2O[i])/self.X0_H2O)*100
             Depl_H2O = (1-(self.Xm_H2O[i]/self.X0_H2O))*100
-          #  print("depl_H2O", Depl_H2O )
-
-           # print("Initial H2O:",self.Mm_H2O[0])
-           # print("Mantle H2O:", self.Mm_H2O[i])
-           # print("Crust H2O:", self.Mcr_H2O[i])
-           # print("Secondary crust H2O:", self.Mscr_H2O[i])
-           # print("Atmospheric H2O:", self.M_H2O_gas[i])
+            
 
         # Write timeseries on file
         if not(outfile):
